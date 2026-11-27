@@ -3,6 +3,11 @@ dist/
 src-tauri/target/
 src-tauri/gen/schemas/
 
+# 网页版本地缓存、Wrangler 状态与同步后端管理口令
+web/.npm-cache/
+web/worker/.wrangler/
+web/worker/.admin-token
+
 # 本地数据与凭据：仓库已公开，避免误把个人记录或环境文件提交上去
 *.sqlite3
 *.sqlite3.bak

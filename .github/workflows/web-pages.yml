@@ -1,0 +1,70 @@
+name: 网页版
+
+# 构建 web/ 并发布到本仓库的 GitHub Pages：
+#   https://zgzlcc.github.io/time
+# 只在网页源码或本工作流变更时触发，桌面端改动不会触发网页构建。
+# 发布地址由「仓库名 + base=/time/」决定，与桌面端的 release.yml 互不影响。
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "web/**"
+      - ".github/workflows/web-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: 安装前端依赖
+        run: npm ci
+        working-directory: web
+
+      - name: 类型检查与生产构建
+        run: npm run build
+        working-directory: web
+
+      - name: 配置 Pages
+        uses: actions/configure-pages@v5
+
+      - name: 上传构建产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        name: 发布到 GitHub Pages
+        uses: actions/deploy-pages@v4

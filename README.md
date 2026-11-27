@@ -59,6 +59,14 @@ npm run tauri -- dev   # 启动桌面开发窗口
 npm run build        # TypeScript 类型检查 + 前端生产构建
 ```
 
+网页版是 `web/` 下的独立前端工程，单独安装依赖与构建：
+
+```bash
+npm --prefix web ci        # 安装网页版依赖
+npm --prefix web run dev   # 开发服务器 http://127.0.0.1:5180/time/
+npm --prefix web run build # 产物在 web/dist/
+```
+
 打包：
 
 - Windows：`npm run tauri -- build`，安装包输出到 `src-tauri/target/release/bundle/nsis/`
@@ -67,7 +75,7 @@ npm run build        # TypeScript 类型检查 + 前端生产构建
 
 ## 项目结构
 
-Vue 前端负责界面与交互，Rust 后端作为时间规则、重叠校验和统计的唯一来源。界面代码在 `src/`，Tauri 命令、时间区间规则与 SQLite 访问在 `src-tauri/`。完整目录与文件职责见 [项目结构与代码功能](docs/project-structure.md)。
+Vue 前端负责界面与交互，Rust 后端作为时间规则、重叠校验和统计的唯一来源。桌面版界面代码在 `src/`，Tauri 命令、时间区间规则与 SQLite 访问在 `src-tauri/`；网页版是同一仓库下的独立前端工程，源码在 `web/`。完整目录与文件职责见 [项目结构与代码功能](docs/project-structure.md) 与 [网页版项目结构](web/docs/project-structure.md)。
 
 ## 文档
 
@@ -76,7 +84,7 @@ Vue 前端负责界面与交互，Rust 后端作为时间规则、重叠校验�
 
 ## 网页版
 
-网页版与桌面版共用同一套记录契约与同步服务，记录保存在浏览器 IndexedDB，未配置云端时完全本地运行。它随相册站点仓库 `Momo` 的 `web/` 目录维护，发布在 <https://zgzlcc.github.io/time>。国内直连 `*.workers.dev` 会被 DNS 污染，不挂代理时同步不可用，但不影响本地记录。
+网页版源码在本仓库 `web/`，与桌面版共用同一套记录契约与同步服务，记录保存在浏览器 IndexedDB，未配置云端时完全本地运行。推送 `web/` 的改动后，`.github/workflows/web-pages.yml` 会构建 `web/dist` 并发布到 <https://zgzlcc.github.io/time>（本仓库的项目 Pages，`base` 固定为 `/time/`）；也可以在 Actions 里手动触发「网页版」工作流。国内直连 `*.workers.dev` 会被 DNS 污染，不挂代理时同步不可用，但不影响本地记录。
 
 <p align="center">
   <img src="docs/images/web-records.png" height="330" alt="网页版记录页">

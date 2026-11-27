@@ -2,7 +2,7 @@
 
 本文记录仓库当前已存在的目录和代码职责。桌面应用支持北京时间手动记录、四类标签、快速打卡、草稿补全、记录编辑删除，跨月跨年浏览的七天周视图和选中日期／本周／累计分类时长，按日期跳转记录历史，数据库备份、位置迁移与从备份恢复，三态主题，以及与网页版共用同步码的云同步；数据保存在本机 SQLite 数据库中。日期与时间不使用系统默认控件：日期是自绘日历，时间是小时与分钟两列的滚动选择器。
 
-网页版不在本仓库：它随相册站点仓库 `Momo` 的 `web/` 目录维护，并随相册站点发布在 <https://zgzlcc.github.io/time>。桌面版与网页版共用同一个同步服务与同步码。
+网页版在同一仓库的 `web/` 目录，是独立的前端工程，由 `.github/workflows/web-pages.yml` 构建并发布在 <https://zgzlcc.github.io/time>。桌面版与网页版共用同一个同步服务与同步码。
 
 ## 当前目录结构
 
@@ -15,7 +15,8 @@ Time/
 ├─ .github/
 │  └─ workflows/
 │     ├─ macos-build.yml
-│     └─ release.yml
+│     ├─ release.yml
+│     └─ web-pages.yml
 ├─ index.html
 ├─ package.json
 ├─ package-lock.json
@@ -83,7 +84,7 @@ Time/
 │        ├─ week-grid.css
 │        ├─ week-image.ts
 │        └─ week.css
-└─ src-tauri/
+├─ src-tauri/
 │  ├─ Cargo.toml
 │  ├─ Cargo.lock
 │  ├─ build.rs
@@ -130,6 +131,18 @@ Time/
 │     ├─ settings.rs
 │     ├─ sync.rs
 │     └─ week.rs
+└─ web/
+   ├─ index.html
+   ├─ package.json
+   ├─ package-lock.json
+   ├─ tsconfig.json
+   ├─ vite.config.mjs
+   ├─ README.md
+   ├─ docs/                  # 网页版项目结构、执行方案、Cloudflare 步骤与设计规范
+   ├─ public/
+   ├─ scripts/
+   ├─ src/
+   └─ worker/                # 可选：Cloudflare Worker + KV 云端同步后端
 ```
 
 ## 目录与文件职责
@@ -148,6 +161,7 @@ Time/
 | `tsconfig.json` | 严格检查 `src/` 中的 TypeScript 和 Vue 文件。 |
 | `vite.config.ts` | 配置 Vue 插件、开发服务器及 Rust 构建目录监视排除项。 |
 | `.github/workflows/macos-build.yml` | 在 GitHub Actions 的 `macos-15`（Apple Silicon）上构建 `aarch64-apple-darwin` 产物：Node 22、Rust 稳定版加缓存、`tauri build --bundles app`，用 `ditto` 把 `Time.app` 压成 zip 上传；`.dmg` 单独尝试，失败不阻塞。只在 `main` 推送（跳过纯文档改动）或手动触发时运行。 |
+| `.github/workflows/web-pages.yml` | 在 `web/` 里执行 `npm ci` 与 `npm run build`，把 `web/dist` 发布到本仓库的 GitHub Pages（<https://zgzlcc.github.io/time>）。只在 `web/**` 或本工作流变更时触发，也可手动触发。 |
 | `scripts/time.test.mjs` | 检查北京时间转换、日期边界、整分钟时长显示、周标题与完整日期标题格式、闰日与跨年周跳转。 |
 | `scripts/day-range.test.mjs` | 检查北京时间单日区间、跨 UTC 日界的日期归属、跨午夜记录是否计入某一天，以及空日期时不过滤记录。 |
 | `scripts/record-list.test.mjs` | 用 Vite SSR 渲染记录历史组件，检查默认列出全部记录、标题含北京时间日期，以及跳转日期控件已替换月份时间条。 |
@@ -165,6 +179,7 @@ Time/
 | `docs/images/records.png`、`week-stats.png`、`week-timeline.png` | README 界面章节的三张桌面版截图（暗色）：记录页、周视图分类时长、累计时长与七日时间轴。 |
 | `docs/images/web-records.png`、`web-settings.png` | README 网页版章节的两张截图（亮色）：网页版记录页与设置页。 |
 | `docs/project-structure.md` | 当前目录与职责说明；项目代码或文档变化时同步维护。 |
+| `web/` | 网页版独立前端工程：Vue 3 + TypeScript + Vite、IndexedDB 存储、可选的 Cloudflare Worker 同步后端、测试与文档；由 `web-pages.yml` 构建发布。结构与职责见 [`web/docs/project-structure.md`](../web/docs/project-structure.md)。 |
 
 ### `src/` 前端
 
